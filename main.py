@@ -14,8 +14,11 @@ sorted, so one bisect per number gives O(k log k) per case.
 import bisect
 import os
 
+INPUT_DIR = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
-def lis_length(values):
+
+def longest_increasing(values):
     """Length of the longest strictly increasing subsequence."""
     tails = []
     for value in values:
@@ -27,14 +30,14 @@ def lis_length(values):
     return len(tails)
 
 
-def load_case(path):
+def read_numbers(path):
     """Read every integer of the case file in one pass."""
     with open(path, "r") as handle:
         return list(map(int, handle.read().split()))
 
 
 def solve(in_path, out_path):
-    numbers = load_case(in_path)
+    numbers = read_numbers(in_path)
     case_count = numbers[0]
     cursor = 1
     results = []
@@ -43,7 +46,7 @@ def solve(in_path, out_path):
         cursor += 1
         case = numbers[cursor:cursor + size]
         cursor += size
-        results.append(str(lis_length(case)))
+        results.append(str(longest_increasing(case)))
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w") as handle:
@@ -51,14 +54,12 @@ def solve(in_path, out_path):
 
 
 def main():
-    in_dir = "/input"
-    out_dir = "/output"
-    names = sorted(nm for nm in os.listdir(in_dir) if nm.endswith(".in"))
+    names = sorted(nm for nm in os.listdir(INPUT_DIR) if nm.endswith(".in"))
     if not names:  # fall back to whatever single file is there
-        names = sorted(os.listdir(in_dir))
+        names = sorted(os.listdir(INPUT_DIR))
     name = names[0]
-    solve(os.path.join(in_dir, name),
-          os.path.join(out_dir, name[:-3] + ".out"))
+    solve(os.path.join(INPUT_DIR, name),
+          os.path.join(OUTPUT_DIR, name[:-3] + ".out"))
 
 
 if __name__ == "__main__":
